@@ -18,12 +18,23 @@ def mutual_information(img1: np.ndarray, img2: np.ndarray, bins: int = 256) -> f
     
     Higher values indicate better information preservation.
     """
+    # Convert to grayscale if needed
+    if len(img1.shape) == 3:
+        img1 = img1.mean(axis=2)
+    if len(img2.shape) == 3:
+        img2 = img2.mean(axis=2)
+    
     # Flatten and normalize
-    img1 = ((img1 - img1.min()) / (img1.max() - img1.min() + 1e-8) * (bins - 1)).astype(int).flatten()
-    img2 = ((img2 - img2.min()) / (img2.max() - img2.min() + 1e-8) * (bins - 1)).astype(int).flatten()
+    img1_flat = ((img1 - img1.min()) / (img1.max() - img1.min() + 1e-8) * (bins - 1)).astype(int).flatten()
+    img2_flat = ((img2 - img2.min()) / (img2.max() - img2.min() + 1e-8) * (bins - 1)).astype(int).flatten()
+    
+    # Ensure same length
+    min_len = min(len(img1_flat), len(img2_flat))
+    img1_flat = img1_flat[:min_len]
+    img2_flat = img2_flat[:min_len]
     
     # Joint histogram
-    hist_joint = np.histogram2d(img1, img2, bins=bins, range=[[0, bins], [0, bins]])[0]
+    hist_joint = np.histogram2d(img1_flat, img2_flat, bins=bins, range=[[0, bins], [0, bins]])[0]
     hist_joint = hist_joint / hist_joint.sum()
     
     # Marginal histograms
@@ -48,15 +59,17 @@ def ssim(img1: np.ndarray, img2: np.ndarray, window_size: int = 11) -> float:
     C1 = (0.01 * 255) ** 2
     C2 = (0.03 * 255) ** 2
     
+    # Convert to grayscale if RGB
+    if len(img1.shape) == 3:
+        img1 = img1.mean(axis=2)
+    if len(img2.shape) == 3:
+        img2 = img2.mean(axis=2)
+    
     # Scale to 0-255 if normalized
     if img1.max() <= 1:
         img1 = img1 * 255
+    if img2.max() <= 1:
         img2 = img2 * 255
-    
-    # Average for RGB
-    if len(img1.shape) == 3:
-        img1 = img1.mean(axis=2)
-        img2 = img2.mean(axis=2)
     
     # Compute means
     mu1 = img1.mean()
