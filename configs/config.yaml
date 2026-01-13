@@ -1,0 +1,114 @@
+# DCEvo Configuration
+# Discriminative Cross-Dimensional Evolutionary Learning for IVIF
+
+model:
+  # Fusion Network
+  fusion:
+    encoder_channels: [64, 128, 256, 512]
+    decoder_channels: [256, 128, 64, 32]
+    use_discriminative_enhancer: true
+    use_cross_dim_embedding: true
+    input_channels:
+      ir: 1
+      vis: 3
+    output_channels: 3
+    
+  # Detection Network (YOLOv8s)
+  detection:
+    model_name: "yolov8s"
+    pretrained: true
+    feature_levels: ["P3", "P4", "P5"]  # FPN levels for CDE
+    
+  # Cross-Dimensional Embedding
+  cde:
+    embed_dim: 256
+    num_heads: 8
+    dropout: 0.1
+    
+  # Discriminative Enhancer
+  de:
+    activation: "sigmoid"
+
+# Evolutionary Algorithm
+evolutionary:
+  population_size: 5
+  num_generations: 5
+  mutation_probability: 0.1
+  mutation_sigma: 0.1
+  crossover_probability: 0.8
+  coefficient_bounds: [0.0, 1.0]
+  
+  # Loss coefficients to optimize (initial values)
+  initial_coefficients:
+    alpha_ssim: 1.0
+    alpha_deco: 0.5
+    alpha_grad: 0.5
+    alpha_int: 0.5
+    beta_cls: 1.0
+    beta_box: 1.0
+    beta_dfl: 0.5
+
+# Training
+training:
+  batch_size: 4
+  num_epochs: 100
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-5
+  lr_scheduler: "cosine"
+  warmup_epochs: 5
+  
+  # Optimization
+  optimizer: "adamw"
+  gradient_clip: 1.0
+  
+  # Checkpointing
+  checkpoint_dir: "./checkpoints"
+  save_every: 10
+  
+  # Logging
+  log_every: 100
+  use_wandb: true
+  wandb_project: "dcevo-ivif"
+
+# Data
+data:
+  # Dataset paths
+  m3fd:
+    root: "./data/M3FD"
+    train_split: 0.8
+  roadscene:
+    root: "./data/RoadScene"
+  tno:
+    root: "./data/TNO"
+  fmb:
+    root: "./data/FMB"
+    
+  # Preprocessing
+  image_size: [640, 640]
+  normalize: true
+  augmentation:
+    horizontal_flip: true
+    vertical_flip: false
+    rotation: 15
+    color_jitter: false
+
+# Evaluation
+evaluation:
+  metrics:
+    fusion: ["MI", "SSIM", "VIF", "Qabf", "EN", "SF", "AG"]
+    detection: ["mAP50", "mAP50-95", "precision", "recall"]
+    segmentation: ["mIoU", "mAcc"]
+  
+# Inference
+inference:
+  device: "cuda"
+  batch_size: 1
+  save_outputs: true
+  output_dir: "./outputs"
+
+# API
+api:
+  host: "0.0.0.0"
+  port: 8000
+  max_image_size: 4096
+  timeout: 30
