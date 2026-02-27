@@ -69,18 +69,21 @@ venv.bak/
 # Jupyter Notebook
 .ipynb_checkpoints
 
-# PyTorch / ML
-*.pth
-*.pt
-*.ckpt
-checkpoints/
+# PyTorch / ML (model weights tracked via Git LFS)
+# *.pth  # Now tracked by LFS
+# *.pt   # Now tracked by LFS
+# *.ckpt # Now tracked by LFS
+# checkpoints/  # Now pushed via LFS
 logs/
 outputs/
 wandb/
 runs/
 
-# Data
-data/
+# Data (datasets, not the data/ Python module)
+data/M3FD/
+data/RoadScene/
+data/TNO/
+data/FMB/
 *.h5
 *.hdf5
 

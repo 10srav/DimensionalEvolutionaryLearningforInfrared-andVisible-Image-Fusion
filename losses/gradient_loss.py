@@ -43,8 +43,8 @@ class GradientLoss(nn.Module):
         B, C, H, W = img.shape
         
         # Expand kernels for all channels
-        sobel_x = self.sobel_x.repeat(C, 1, 1, 1)
-        sobel_y = self.sobel_y.repeat(C, 1, 1, 1)
+        sobel_x = self.sobel_x.to(img.device).repeat(C, 1, 1, 1)
+        sobel_y = self.sobel_y.to(img.device).repeat(C, 1, 1, 1)
         
         # Compute gradients
         grad_x = F.conv2d(img, sobel_x, padding=1, groups=C)
@@ -125,7 +125,7 @@ class LaplacianGradientLoss(nn.Module):
     def _compute_laplacian(self, img: torch.Tensor) -> torch.Tensor:
         """Compute Laplacian of image."""
         C = img.shape[1]
-        kernel = self.laplacian.repeat(C, 1, 1, 1)
+        kernel = self.laplacian.to(img.device).repeat(C, 1, 1, 1)
         return F.conv2d(img, kernel, padding=1, groups=C)
     
     def forward(

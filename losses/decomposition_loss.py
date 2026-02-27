@@ -39,8 +39,8 @@ class DecompositionLoss(nn.Module):
     def _decompose(self, img: torch.Tensor) -> tuple:
         """Decompose image into base and detail layers."""
         C = img.shape[1]
-        kernel = self.gaussian.repeat(C, 1, 1, 1)
-        
+        kernel = self.gaussian.to(img.device).repeat(C, 1, 1, 1)
+
         # Base layer: low-frequency component
         base = F.conv2d(img, kernel, padding=2, groups=C)
         
