@@ -33,8 +33,12 @@ def load_model(checkpoint_path: str, config_path: str, device: torch.device):
     
     # Load weights
     if Path(checkpoint_path).exists():
-        checkpoint = torch.load(checkpoint_path, map_location=device)
-        model.load_state_dict(checkpoint['model_state_dict'])
+        checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+        result = model.load_state_dict(checkpoint['model_state_dict'], strict=False)
+        if result.missing_keys:
+            print(f"Note: {len(result.missing_keys)} keys not in checkpoint (e.g. detection/CDE modules) - using initialized weights")
+        if result.unexpected_keys:
+            print(f"Warning: {len(result.unexpected_keys)} unexpected keys in checkpoint")
         print(f"Loaded checkpoint from {checkpoint_path}")
     else:
         print("Warning: No checkpoint found, using random weights")
